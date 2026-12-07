@@ -1,38 +1,136 @@
 from flask import Flask, request
+from flasgger import Swagger
 
+# Criando a aplicação Flask, ou seja, nossa API
 app = Flask(__name__)
 
-"""Variáveis para salvar os dados do chamado == TEMPORARIO"""
+# Configuração da documentação Swagger com os modelos (schemas) reutilizáveis
+swagger = Swagger(app, template={
+    "swagger": "2.0",
+    "info": {
+        "title": "API de Chamados",
+        "version": "0.1",
+        "description": "Projeto da Disciplina ADS0021"
+    },
+    "definitions": {
+        "ChamadoInput": {
+            "type": "object",
+            "required": ["titulo", "descricao"],
+            "properties": {
+                "titulo": {
+                    "type": "string",
+                    "example": "Erro ao acessar o sistema"
+                },
+                "descricao": {
+                    "type": "string",
+                    "example": "A tela fica branca após informar login e senha."
+                },
+                "status": {
+                    "type": "string",
+                    "example": "aberto"
+                }
+            }
+        },
+        "Chamado": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "titulo": {
+                    "type": "string",
+                    "example": "Erro ao acessar o sistema"
+                },
+                "descricao": {
+                    "type": "string",
+                    "example": "A tela fica branca após informar login e senha."
+                },
+                "status": {
+                    "type": "string",
+                    "example": "aberto"
+                }
+            }
+        },
+        "Mensagem": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string",
+                    "example": "Chamado não encontrado"
+                }
+            }
+        }
+    }
+})
 
+# Variáveis para salvar os dados do chamado (armazenamento temporário em memória)
 chamados = []
 proximo_id = 1
 
-"""
-Rotas
-"""
+
+# --------------------
+# Rotas
+# --------------------
 
 @app.get("/")
 def inicio():
-    """Rota inicial da aplicação"""
+    """Verifica o status da API
+    ---
+    tags:
+      - Status
+    produces:
+      - application/json
+    responses:
+      200:
+        description: Confirma que a API está em execução
+        schema:
+          type: object
+          properties:
+            mensagem:
+              type: string
+              example: API Funcionando
+    """
     return {
-        "messagem": "API Funcionando"
-    }
+        "mensagem": "API Funcionando"
+    }, 200
+
 
 @app.post("/chamados")
 def create_chamado():
-    """Salva o chamado"""
-
-    # Declara as variáveis globais
+    """Cadastrar um novo chamado
+    ---
+    tags:
+      - Chamados
+    consumes:
+      - application/json
+    produces:
+      - application/json
+    parameters:
+      - in: body
+        name: body
+        required: true
+        description: Dados do chamado a ser cadastrado
+        schema:
+          $ref: '#/definitions/ChamadoInput'
+    responses:
+      201:
+        description: Chamado criado com sucesso
+        schema:
+          type: object
+          properties:
+            message:
+              type: string
+              example: Chamado criado
+            chamado:
+              $ref: '#/definitions/Chamado'
+    """
     global chamados
     global proximo_id
 
-    # Obtem conteúdo enviado via Post  -> Lembrar de importar o request
     chamado = request.get_json()
-    # Adiciona um Id ao chamado
     chamado["id"] = proximo_id
-    # Adiciona o nmovo chamado à lista de chamados
     chamados.append(chamado)
-    # Incrementa para o próximo id.
     proximo_id += 1
 
     return {
@@ -43,33 +141,98 @@ def create_chamado():
 
 @app.get("/chamados")
 def get_chamados():
-    global chamados
-    return chamados
+    """Listar todos os chamados
+    ---
+    tags:
+      - Chamados
+    produces:
+      - application/json
+    responses:
+      200:
+        description: Lista de todos os chamados cadastrados
+        schema:
+          type: array
+          items:
+            $ref: '#/definitions/Chamado'
+    """
+    return chamados, 200
+
 
 @app.get("/chamados/<int:chamado_id>")
 def get_chamado_by_id(chamado_id):
-    """Retorna um chamado que possui id == chamado_id"""
-    #global chamados
+    """Buscar um chamado pelo ID
+    ---
+    tags:
+      - Chamados
+    produces:
+      - application/json
+    parameters:
+      - name: chamado_id
+        in: path
+        type: integer
+        required: true
+        description: ID do chamado desejado
+    responses:
+      200:
+        description: Chamado encontrado
+        schema:
+          $ref: '#/definitions/Chamado'
+      404:
+        description: Chamado não encontrado
+        schema:
+          $ref: '#/definitions/Mensagem'
+    """
     for chamado in chamados:
         if chamado["id"] == chamado_id:
             return chamado, 200
-        
+
     return {"message": "Chamado não encontrado"}, 404
 
 
 @app.put("/chamados/<int:chamado_id>")
 def update_chamado(chamado_id):
-    # 1 - localizar o chamado que o usuário deseja editar
+    """Atualizar um chamado existente pelo ID
+    ---
+    tags:
+      - Chamados
+    consumes:
+      - application/json
+    produces:
+      - application/json
+    parameters:
+      - name: chamado_id
+        in: path
+        type: integer
+        required: true
+        description: ID do chamado a ser atualizado
+      - in: body
+        name: body
+        required: true
+        description: Novos dados do chamado
+        schema:
+          $ref: '#/definitions/ChamadoInput'
+    responses:
+      200:
+        description: Chamado atualizado com sucesso
+        schema:
+          type: object
+          properties:
+            message:
+              type: string
+              example: Chamado editado
+            chamado:
+              $ref: '#/definitions/Chamado'
+      404:
+        description: Chamado não encontrado
+        schema:
+          $ref: '#/definitions/Mensagem'
+    """
     for indice, chamado in enumerate(chamados):
         if chamado["id"] == chamado_id:
-            # 2- Obter os dados o cliente
             dados = request.get_json()
-
-            # 3 - Atualizar as onformçaões 
             dados["id"] = chamado_id
             chamados[indice] = dados
 
-            # 4 - retornar o resultado apara o cliente
             return {
                 "message": "Chamado editado",
                 "chamado": dados
@@ -80,13 +243,41 @@ def update_chamado(chamado_id):
 
 @app.delete("/chamados/<int:chamado_id>")
 def delete_chamado(chamado_id):
-    # 1 Localizar chamado que o usuáro/cliente quer excluir
+    """Remover um chamado pelo ID
+    ---
+    tags:
+      - Chamados
+    produces:
+      - application/json
+    parameters:
+      - name: chamado_id
+        in: path
+        type: integer
+        required: true
+        description: ID do chamado a ser removido
+    responses:
+      200:
+        description: Chamado removido com sucesso
+        schema:
+          type: object
+          properties:
+            message:
+              type: string
+              example: Chamado removido com sucesso
+      404:
+        description: Chamado não encontrado
+        schema:
+          $ref: '#/definitions/Mensagem'
+    """
     for indice, chamado in enumerate(chamados):
-        if chamado['id'] == chamado_id:
-        # 2 - Excluir o chamado da lista
+        if chamado["id"] == chamado_id:
             chamados.pop(indice)
             return {
                 "message": "Chamado removido com sucesso"
             }, 200
 
-    return {"message": "chamado não encontrado"}, 404
+    return {"message": "Chamado não encontrado"}, 404
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
