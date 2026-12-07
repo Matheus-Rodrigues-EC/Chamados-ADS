@@ -2,194 +2,249 @@
 
 ## Programação para Web
 
-### Aluno:
+### Aluno
+
 Antonio Matheus Rodrigues e Silva
 
-### Objetivo do projeto.
-O projeto consiste no desenvolvimento de uma API web em Python utilizando Flask para um sistema de chamados, onde os usuários irão abrir chamados de suporte técnico.
+### Objetivo do projeto
 
-### Como instalar as dependências com uv sync --locked.
-Para instalar o UV
+O projeto consiste no desenvolvimento de uma API web em Python utilizando **Flask** para um sistema de chamados de suporte técnico, onde os usuários podem abrir, consultar, atualizar e remover chamados. A API também conta com documentação interativa gerada automaticamente com **Flasgger (Swagger 2.0)**.
+
+### Tecnologias utilizadas
+
+* **Python 3**
+* **Flask** — microframework web para criação das rotas da API
+* **Flasgger** — geração da documentação interativa no padrão Swagger 2.0
+* **uv** — gerenciador de pacotes e ambientes virtuais Python
+
+### Como instalar as dependências com `uv`
+
+1. Instale o `uv`:
+
+   ```bash
+   pip install uv
+   ```
+
+2. Sincronize as dependências travadas do projeto (`uv.lock`):
+
+   ```bash
+   uv sync --locked
+   ```
+
+3. Caso precise adicionar uma nova biblioteca ao projeto:
+
+   ```bash
+   uv add [biblioteca-desejada]
+   ```
+
+### Como executar a aplicação
+
+Para executar localmente com o Flask:
+
 ```bash
-    pip install uv
+flask run
 ```
 
-Após a instalaçao do UV ser concluída, você pode realizar as instação através do comando:
+Para executar localmente utilizando o `uv`:
+
 ```bash
-    uv add [biblioteca-desejada]
+uv run flask run
 ```
 
+Para executar no **GitHub Codespaces** (expondo na porta `5000`):
 
-### Como executar a aplicação.
-
-Para executar a aplicação, é muito simples:
 ```bash
-    flask run
+uv run flask --app app run --host=0.0.0.0 --port=5000
 ```
 
-ou através do UV, que fica:
-```bash
-    uv run flasck run
-```
+> **Observação:** Os dados dos chamados são armazenados temporariamente em memória (lista em Python). Ao reiniciar o servidor, os registros são zerados.
 
-e para exectar no codespace, utilize o comando:
-```bash
-    uv run flask --app app run --host=0.0.0.0 --port=5000
-```
-### Como acessar as rotas da API e qual resposta esperar de cada uma delas.
+### Documentação interativa (Flasgger / Swagger)
 
-Para que as rotas de API funcionem corretamente, é necessário adicionar aos imports o *request* da biblioteca do Flask
+Com a aplicação em execução, os endereços da documentação são:
 
-#### A rota inicial 
-É acessada através da página raís, ou seja 
+* **Swagger UI (interface interativa):** `http://127.0.0.1:5000/apidocs`
+* **Especificação OpenAPI / Swagger JSON:** `http://127.0.0.1:5000/apispec_1.json`
 
-```html
-    /
-```
-A resposta esperada para essa rota é:
-```json
-    {
-        "messagem": "API Funcionando"
+*(No GitHub Codespaces, abra a porta `5000` na aba **Ports** e acrescente `/apidocs` ou `/apispec_1.json` ao final da URL gerada).*
+
+Na interface do Swagger você pode:
+
+* **Explorar as rotas agrupadas por tags:** `Status` e `Chamados`.
+* **Visualizar os modelos de dados (Models / Definitions):** `ChamadoInput`, `Chamado` e `Mensagem`.
+* **Inspecionar contratos da API:** parâmetros de rota (`chamado_id`), corpo das requisições (`application/json`) e códigos HTTP de retorno (`200`, `201`, `204` e `404`).
+* **Testar os endpoints ao vivo:** clique sobre qualquer rota, selecione **Try it out**, ajuste os dados de exemplo se desejar e clique em **Execute**.
+
+### Resumo das rotas da API
+
+| Método | Rota | Descrição | Status HTTP |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/` | Verifica se a API está em funcionamento | `200` |
+| `POST` | `/chamados` | Cadastra um novo chamado | `201` |
+| `GET` | `/chamados` | Lista todos os chamados cadastrados | `200` |
+| `GET` | `/chamados/<int:chamado_id>` | Busca um chamado específico pelo ID | `200`, `404` |
+| `PUT` | `/chamados/<int:chamado_id>` | Atualiza os dados de um chamado pelo ID | `200`, `404` |
+| `DELETE` | `/chamados/<int:chamado_id>` | Remove um chamado pelo ID | `204`, `404` |
+
+### Detalhamento das rotas e respostas esperadas
+
+> Para que as rotas que recebem dados no corpo da requisição funcionem corretamente, o módulo `request` deve estar importado do Flask (`from flask import Flask, request`).
+
+#### 1. Rota inicial (`GET /`)
+
+Acessada pela raiz da aplicação para confirmar que o servidor está ativo.
+
+* **Resposta (`200 OK`):**
+
+  ```json
+  {
+    "mensagem": "API Funcionando"
+  }
+  ```
+
+#### 2. Cadastrar chamado (`POST /chamados`)
+
+Cria um novo chamado a partir do JSON enviado no corpo da requisição, atribui um `id` sequencial automaticamente e define `status` como `"aberto"` caso não seja informado.
+
+* **Corpo da requisição (`ChamadoInput`):**
+
+  ```json
+  {
+    "titulo": "Erro ao acessar o sistema",
+    "descricao": "A tela fica branca após informar login e senha.",
+    "solicitante": "Ana Souza",
+    "prioridade": "alta",
+    "status": "aberto"
+  }
+  ```
+
+* **Resposta (`201 Created`):**
+
+  ```json
+  {
+    "message": "Chamado criado",
+    "chamado": {
+      "id": 1,
+      "titulo": "Erro ao acessar o sistema",
+      "descricao": "A tela fica branca após informar login e senha.",
+      "solicitante": "Ana Souza",
+      "prioridade": "alta",
+      "status": "aberto"
     }
-```
+  }
+  ```
 
-#### A rota de cadastro de chamado
-É uma rota do tipo *POST* e é acessada através da URL: 
+#### 3. Listar todos os chamados (`GET /chamados`)
 
-```html
-    /chamados
-```
-O corpo de resposta para essa rota deve ser:
-```json
+Retorna todos os chamados cadastrados até o momento.
+
+* **Resposta (`200 OK` — com chamados cadastrados):**
+
+  ```json
+  [
     {
-        "chamado": {
-            "id": x,
-            "descricao": "descrição enviada",
-            "prioridade": "tipo de prioridade",
-            "solicitante": "nome do usuário que solicitou o chamado",
-            "status": "status do chamado",
-            "titulo": "Título"
-        },
-        "message": "Chamado criado"
-    }
-```
-Acompanhado do *status code* 201.
-
-#### A rota de Busca de cadastros
-É uma rota do tipo *GET* e é acessada através da URL: 
-
-```html
-    /chamados
-```
-O corpo de resposta para essa rota deve ser:
-```json
-    [
-        {
-            "id": *O id referente ao chamado*,
-            "titulo": *O título do chamado*,
-            "descricao": *A descrição do chamado*,
-            "solicitante": *O nome do(a) solicitante*,
-            "prioridade": *O tipo de prioridade*,
-            "status": *O status em que o chamado se encontra*
-        },
-        {
-            "id": *O id referente ao chamado*,
-            "titulo": *O título do chamado*,
-            "descricao": *A descrição do chamado*,
-            "solicitante": *O nome do(a) solicitante*,
-            "prioridade": *O tipo de prioridade*,
-            "status": *O status em que o chamado se encontra*
-        }
-    ]
-```
-acompanhadas do *status code* 200
-
-ou
-
-```json
-    []
-```
-Um *array* vazio, caso nenhum chama tenha sido cadastrado ainda, acompanhada do *status code* 200.
-
-#### A rota de Busca por chamado específico
-É uma rota do tipo *GET* e é acessada através da URL: 
-
-```html
-    /chamados/[chamado_id]
-```
-O corpo de resposta para essa rota deve ser:
-```json
+      "id": 1,
+      "titulo": "Erro ao acessar o sistema",
+      "descricao": "A tela fica branca após informar login e senha.",
+      "solicitante": "Ana Souza",
+      "prioridade": "alta",
+      "status": "aberto"
+    },
     {
-        "id": *chamado_id*,
-        "titulo": *O título do chamado*,
-        "descricao": *A descrição do chamado*,
-        "solicitante": *O nome do(a) solicitante*,
-        "prioridade": *O tipo de prioridade*,
-        "status": *O status em que o chamado se encontra*
+      "id": 2,
+      "titulo": "Impressora sem conexão",
+      "descricao": "A impressora do setor financeiro não aparece na rede.",
+      "solicitante": "Carlos Lima",
+      "prioridade": "media",
+      "status": "aberto"
     }
-```
-Acompanhado do *status code* 200.
+  ]
+  ```
 
-ou
+* **Resposta (`200 OK` — nenhum chamado cadastrado):**
 
-```json
-    {
-        "mensagem": "Chamado não encontrado"
+  ```json
+  []
+  ```
+
+#### 4. Buscar chamado por ID (`GET /chamados/<int:chamado_id>`)
+
+Retorna os dados do chamado correspondente ao `chamado_id` informado na URL.
+
+* **Resposta (`200 OK`):**
+
+  ```json
+  {
+    "id": 1,
+    "titulo": "Erro ao acessar o sistema",
+    "descricao": "A tela fica branca após informar login e senha.",
+    "solicitante": "Ana Souza",
+    "prioridade": "alta",
+    "status": "aberto"
+  }
+  ```
+
+* **Resposta (`404 Not Found`):**
+
+  ```json
+  {
+    "message": "Chamado não encontrado"
+  }
+  ```
+
+#### 5. Atualizar chamado (`PUT /chamados/<int:chamado_id>`)
+
+Atualiza as informações do chamado correspondente ao `chamado_id` informado na URL.
+
+* **Corpo da requisição (`ChamadoInput`):**
+
+  ```json
+  {
+    "titulo": "Erro ao acessar o sistema",
+    "descricao": "Problema resolvido após limpeza do cache do navegador.",
+    "solicitante": "Ana Souza",
+    "prioridade": "alta",
+    "status": "resolvido"
+  }
+  ```
+
+* **Resposta (`200 OK`):**
+
+  ```json
+  {
+    "message": "Chamado editado",
+    "chamado": {
+      "id": 1,
+      "titulo": "Erro ao acessar o sistema",
+      "descricao": "Problema resolvido após limpeza do cache do navegador.",
+      "solicitante": "Ana Souza",
+      "prioridade": "alta",
+      "status": "resolvido"
     }
-```
-Acompanhadas do *status code* 404.
+  }
+  ```
 
-#### A rota de atualização chamado
-É uma rota do tipo *PUT* e é acessada através da URL: 
+* **Resposta (`404 Not Found`):**
 
-```html
-    /chamados/[chamado_id]
-```
-O corpo de resposta para essa rota deve ser:
-```json
-    {
-        "chamado": {
-            "descricao": "descricao atualizado",
-            "id": x,
-            "prioridade": "prioridade atualizado",
-            "solicitante": "solicitante atualizado",
-            "status": "status atualizado",
-            "titulo": "titulo atualizado"
-        },
-        "message": "Chamado editado"
-    }
-```
-Acompanhado do *status code* 200.
+  ```json
+  {
+    "message": "Chamado não encontrado"
+  }
+  ```
 
-ou
+#### 6. Remover chamado (`DELETE /chamados/<int:chamado_id>`)
 
-```json
-    {
-        "mensagem": "Chamado não encontrado"
-    }
-```
-Acompanhadas do *status code* 404.
+Exclui o chamado correspondente ao `chamado_id` informado na URL.
 
+* **Resposta (`204 No Content`):** sem corpo na resposta.
+* **Resposta (`404 Not Found`):**
 
-#### A rota de deleção do chamado
-É uma rota do tipo *DELETE* e é acessada através da URL: 
+  ```json
+  {
+    "message": "Chamado não encontrado"
+  }
+  ```
 
-```html
-    /chamados/[chamado_id]
-```
-O corpo de resposta para essa rota deve ser:
-```json
-    {
-        "message": "Chamado removido com sucesso"
-    }
-```
-Acompanhado do *status code* 200.
+### Testes Manuais
 
-ou
-
-```json
-    {
-        "mensagem": "Chamado não encontrado"
-    }
-```
-Acompanhadas do *status code* 404.
+O roteiro completo de testes manuais do CRUD executados via Swagger UI e seus respectivos resultados estão documentados no arquivo [`TESTES.md`](./TESTES.md).

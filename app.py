@@ -15,7 +15,7 @@ swagger = Swagger(app, template={
     "definitions": {
         "ChamadoInput": {
             "type": "object",
-            "required": ["titulo", "descricao"],
+            "required": ["titulo", "descricao", "solicitante", "prioridade"],
             "properties": {
                 "titulo": {
                     "type": "string",
@@ -23,7 +23,15 @@ swagger = Swagger(app, template={
                 },
                 "descricao": {
                     "type": "string",
-                    "example": "A tela fica branca após informar login e senha."
+                    "example": "Tela branca após efetuar login."
+                },
+                "solicitante": {
+                    "type": "string",
+                    "example": "Ana Souza"
+                },
+                "prioridade": {
+                    "type": "string",
+                    "example": "alta"
                 },
                 "status": {
                     "type": "string",
@@ -44,7 +52,15 @@ swagger = Swagger(app, template={
                 },
                 "descricao": {
                     "type": "string",
-                    "example": "A tela fica branca após informar login e senha."
+                    "example": "Tela branca após efetuar login."
+                },
+                "solicitante": {
+                    "type": "string",
+                    "example": "Ana Souza"
+                },
+                "prioridade": {
+                    "type": "string",
+                    "example": "alta"
                 },
                 "status": {
                     "type": "string",
@@ -130,6 +146,7 @@ def create_chamado():
 
     chamado = request.get_json()
     chamado["id"] = proximo_id
+    chamado.setdefault("status", "aberto")
     chamados.append(chamado)
     proximo_id += 1
 
@@ -256,14 +273,8 @@ def delete_chamado(chamado_id):
         required: true
         description: ID do chamado a ser removido
     responses:
-      200:
-        description: Chamado removido com sucesso
-        schema:
-          type: object
-          properties:
-            message:
-              type: string
-              example: Chamado removido com sucesso
+      204:
+        description: Chamado removido com sucesso (sem corpo na resposta)
       404:
         description: Chamado não encontrado
         schema:
@@ -272,9 +283,7 @@ def delete_chamado(chamado_id):
     for indice, chamado in enumerate(chamados):
         if chamado["id"] == chamado_id:
             chamados.pop(indice)
-            return {
-                "message": "Chamado removido com sucesso"
-            }, 200
+            return "", 204
 
     return {"message": "Chamado não encontrado"}, 404
 
