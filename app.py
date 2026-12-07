@@ -55,3 +55,24 @@ def get_chamado_by_id(chamado_id):
             return chamado, 200
         
     return {"message": "Chamado não encontrado"}, 404
+
+
+@app.put("cahmados/<int: cahmado_id>")
+def update_chamado(chamado_id)
+    # 1 - localizar o chamado que o usuário deseja editar
+    for indice, chamado in enumerate(chamados):
+        if chamado["id"] == chamado_id:
+            # 2- Obter os dados o cliente
+            dados = request.get_json*()
+
+            # 3 - Atualizar as onformçaões 
+            dados["id"] = chamado_id
+            chamados[indice] = dados
+
+            # 4 - retornar o resultado apara o cliente
+            return {
+                "message": "Chamado editado",
+                "chamado": dados
+            }, 200
+
+    return {"message": "Chamado não encontrado"}, 404
