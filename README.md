@@ -62,12 +62,15 @@ A resposta esperada para essa rota é:
 O corpo de resposta para essa rota deve ser:
 ```json
     {
-        "id": *O id referente ao chamado*,
-        "titulo": *O título do chamado*,
-        "descricao": *A descrição do chamado*,
-        "solicitante": *O nome do(a) solicitante*,
-        "prioridade": *O tipo de prioridade*,
-        "status": *O status em que o chamado se encontra*
+        "chamado": {
+            "id": x,
+            "descricao": "descrição enviada",
+            "prioridade": "tipo de prioridade",
+            "solicitante": "nome do usuário que solicitou o chamado",
+            "status": "status do chamado",
+            "titulo": "Título"
+        },
+        "message": "Chamado criado"
     }
 ```
 Acompanhado do *status code* 201.
@@ -130,6 +133,63 @@ Acompanhado do *status code* 200.
 ou
 
 ```json
-    "mensagem": "Chamado não encontrado"
+    {
+        "mensagem": "Chamado não encontrado"
+    }
+```
+Acompanhadas do *status code* 404.
+
+#### A rota de atualização chamado
+É uma rota do tipo *PUT* e é acessada através da URL: 
+
+```html
+    /chamados/[chamado_id]
+```
+O corpo de resposta para essa rota deve ser:
+```json
+    {
+        "chamado": {
+            "descricao": "descricao atualizado",
+            "id": x,
+            "prioridade": "prioridade atualizado",
+            "solicitante": "solicitante atualizado",
+            "status": "status atualizado",
+            "titulo": "titulo atualizado"
+        },
+        "message": "Chamado editado"
+    }
+```
+Acompanhado do *status code* 200.
+
+ou
+
+```json
+    {
+        "mensagem": "Chamado não encontrado"
+    }
+```
+Acompanhadas do *status code* 404.
+
+
+#### A rota de deleção do chamado
+É uma rota do tipo *DELETE* e é acessada através da URL: 
+
+```html
+    /chamados/[chamado_id]
+```
+O corpo de resposta para essa rota deve ser:
+```json
+    {
+        "message": "Chamado removido com sucesso"
+    }
+```
+Acompanhado do *status code* 200.
+
+ou
+
+```json
+    {
+        "mensagem": "Chamado não encontrado"
+    }
 ```
 Acompanhadas do *status code* 404.
