@@ -3,7 +3,7 @@ from flasgger import Swagger
 
 from pathlib import Path
 from db import init_app, get_db
-from validacao_dados import validar_dados, CAMPOS_CADASTRO, CAMPOS_ATUALIZACAO
+from validacao_dados import validar_dados, CAMPOS_CADASTRO, CAMPOS_ATUALIZACAO, PRIORIDADES, STATUS
 
 # Criando a aplicação Flask, ou seja, nossa API
 app = Flask(__name__)
@@ -29,27 +29,71 @@ swagger = Swagger(app, template={
         "Cadastro": {
             "type": "object",
             "required": list(CAMPOS_CADASTRO),
-            "AdditionalProperties": False,
+            "additionalProperties": False,
             "properties": {
-                "titulo": {"type": "string", "example": "Erro ao acessar o sistema"},
-                "descricao": {"type": "string", "example": "Tela branca após efetuar login."},
-                "solicitante": {"type": "string", "example": "Ana Souza"},
-                "prioridade": {"type": "string", "example": "alta"},
-                "status": {"type": "string", "example": "aberto"}
+                "titulo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": r"\S",
+                    "example": "Erro ao acessar o sistema"
+                },
+                "descricao": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": r"\S",
+                    "example": "Tela branca após efetuar login."
+                },
+                "solicitante": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": r"\S",
+                    "example": "Ana Souza"
+                },
+                "prioridade": {
+                    "type": "string",
+                    "minLength": 1,
+                    "enum": PRIORIDADES,
+                    "example": "alta"
+                }
             }
         },
         "Atualizacao": {
-                    "type": "object",
-                    "required": list(CAMPOS_ATUALIZACAO),
-                    "AdditionalProperties": False,
-                    "properties": {
-                        "titulo": {"type": "string", "example": "Erro ao acessar o sistema"},
-                        "descricao": {"type": "string", "example": "Tela branca após efetuar login."},
-                        "solicitante": {"type": "string", "example": "Ana Souza"},
-                        "prioridade": {"type": "string", "example": "alta"},
-                        "status": {"type": "string", "example": "aberto"}
-                    }
+            "type": "object",
+            "required": list(CAMPOS_ATUALIZACAO),
+            "additionalProperties": False,
+            "properties": {
+                "titulo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": r"\S",
+                    "example": "Erro ao acessar o sistema"
                 },
+                "descricao": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": r"\S",
+                    "example": "Problema solucionado."
+                },
+                "solicitante": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": r"\S",
+                    "example": "Ana Souza"
+                },
+                "prioridade": {
+                    "type": "string",
+                    "minLength": 1,
+                    "enum": PRIORIDADES,
+                    "example": "alta"
+                },
+                "status": {
+                    "type": "string",
+                    "minLength": 1,
+                    "enum": STATUS,
+                    "example": "fechado"
+                }
+            }
+        },
         "Chamado": {
             "type": "object",
             "properties": {
@@ -59,6 +103,29 @@ swagger = Swagger(app, template={
                 "solicitante": {"type": "string", "example": "Ana Souza"},
                 "prioridade": {"type": "string", "example": "alta"},
                 "status": {"type": "string", "example": "aberto"}
+            }
+        },
+        "ErroValidacao": {
+            "type": "object",
+            "required": ["message", "errors"],
+            "properties": {
+                "message": {
+                    "type": "string",
+                    "example": "Dados inválidos."
+                },
+                "errors": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "example": {
+                        "titulo": "Campo obrigatório.",
+                        "prioridade": (
+                            "Use um dos seguintes valores: "
+                            "baixa, media, alta."
+                        )
+                    }
+                }
             }
         },
         "Mensagem": {
@@ -97,7 +164,7 @@ def inicio():
               example: API Funcionando
     """
     return {
-        "mensagem": "API Funcionando"
+        "message": "API Funcionando"
     }, 200
 
 
@@ -129,15 +196,19 @@ def create_chamado():
               example: Chamado criado
             chamado:
               $ref: '#/definitions/Chamado'
+      400:
+        description: Dados inválidos
+        schema:
+          $ref: '#/definitions/ErroValidacao'
     """
 
-    dados = request.get_json()
+    dados = request.get_json(silent=True)
 
     #validar os dados
     erros = validar_dados(dados, CAMPOS_CADASTRO)
 
     if erros:
-        return {"mensagem": "Dados inválidos", "errors": erros}, 400
+        return {"message": "Dados inválidos", "errors": erros}, 400
 
     #salvar no bancode dados
     db = get_db()
@@ -247,6 +318,10 @@ def update_chamado(chamado_id):
               example: Chamado editado
             chamado:
               $ref: '#/definitions/Chamado'
+      400:
+        description: Dados inválidos
+        schema:
+          $ref: '#/definitions/ErroValidacao'
       404:
         description: Chamado não encontrado
         schema:
@@ -265,13 +340,10 @@ def update_chamado(chamado_id):
 
     dados = request.get_json(silent=True)
 
-    if isinstance(dados, dict) and "status" in dados:
-        CAMPOS_ATUALIZACAO.append("status")
-
     erros = validar_dados(dados, CAMPOS_ATUALIZACAO)
 
     if erros:
-        return {"mensagem": "Dados inválidos", "errors": erros}, 400
+        return {"message": "Dados inválidos", "errors": erros}, 400
 
     with db:
         db.execute(
