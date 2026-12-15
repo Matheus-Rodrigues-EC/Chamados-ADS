@@ -26,59 +26,39 @@ swagger = Swagger(app, template={
         "description": "Projeto da Disciplina ADS0021"
     },
     "definitions": {
-        "ChamadoInput": {
+        "Cadastro": {
             "type": "object",
-            "required": ["titulo", "descricao", "solicitante", "prioridade"],
+            "required": list(CAMPOS_CADASTRO),
+            "AdditionalProperties": False,
             "properties": {
-                "titulo": {
-                    "type": "string",
-                    "example": "Erro ao acessar o sistema"
-                },
-                "descricao": {
-                    "type": "string",
-                    "example": "Tela branca após efetuar login."
-                },
-                "solicitante": {
-                    "type": "string",
-                    "example": "Ana Souza"
-                },
-                "prioridade": {
-                    "type": "string",
-                    "example": "alta"
-                },
-                "status": {
-                    "type": "string",
-                    "example": "aberto"
-                }
+                "titulo": {"type": "string", "example": "Erro ao acessar o sistema"},
+                "descricao": {"type": "string", "example": "Tela branca após efetuar login."},
+                "solicitante": {"type": "string", "example": "Ana Souza"},
+                "prioridade": {"type": "string", "example": "alta"},
+                "status": {"type": "string", "example": "aberto"}
             }
         },
+        "Atualizacao": {
+                    "type": "object",
+                    "required": list(CAMPOS_ATUALIZACAO),
+                    "AdditionalProperties": False,
+                    "properties": {
+                        "titulo": {"type": "string", "example": "Erro ao acessar o sistema"},
+                        "descricao": {"type": "string", "example": "Tela branca após efetuar login."},
+                        "solicitante": {"type": "string", "example": "Ana Souza"},
+                        "prioridade": {"type": "string", "example": "alta"},
+                        "status": {"type": "string", "example": "aberto"}
+                    }
+                },
         "Chamado": {
             "type": "object",
             "properties": {
-                "id": {
-                    "type": "integer",
-                    "example": 1
-                },
-                "titulo": {
-                    "type": "string",
-                    "example": "Erro ao acessar o sistema"
-                },
-                "descricao": {
-                    "type": "string",
-                    "example": "Tela branca após efetuar login."
-                },
-                "solicitante": {
-                    "type": "string",
-                    "example": "Ana Souza"
-                },
-                "prioridade": {
-                    "type": "string",
-                    "example": "alta"
-                },
-                "status": {
-                    "type": "string",
-                    "example": "aberto"
-                }
+                "id": {"type": "integer", "example": 1},
+                "titulo": {"type": "string", "example": "Erro ao acessar o sistema"},
+                "descricao": {"type": "string", "example": "Tela branca após efetuar login."},
+                "solicitante": {"type": "string", "example": "Ana Souza"},
+                "prioridade": {"type": "string", "example": "alta"},
+                "status": {"type": "string", "example": "aberto"}
             }
         },
         "Mensagem": {
@@ -137,7 +117,7 @@ def create_chamado():
         required: true
         description: Dados do chamado a ser cadastrado
         schema:
-          $ref: '#/definitions/ChamadoInput'
+          $ref: '#/definitions/Cadastro'
     responses:
       201:
         description: Chamado criado com sucesso
@@ -255,7 +235,7 @@ def update_chamado(chamado_id):
         required: true
         description: Novos dados do chamado
         schema:
-          $ref: '#/definitions/ChamadoInput'
+          $ref: '#/definitions/Atualizacao'
     responses:
       200:
         description: Chamado atualizado com sucesso
