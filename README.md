@@ -1,250 +1,288 @@
 # Chamados-ADS
 
-## Programação para Web
+## Programação para Web — ADS0021
 
-### Aluno
+**Aluno:** Antonio Matheus Rodrigues e Silva
 
-Antonio Matheus Rodrigues e Silva
+## Sobre o projeto
 
-### Objetivo do projeto
+O Chamados-ADS é uma API REST desenvolvida em Python utilizando o framework Flask, destinada ao gerenciamento de chamados de suporte técnico.
 
-O projeto consiste no desenvolvimento de uma API web em Python utilizando **Flask** para um sistema de chamados de suporte técnico, onde os usuários podem abrir, consultar, atualizar e remover chamados. A API também conta com documentação interativa gerada automaticamente com **Flasgger (Swagger 2.0)**.
+A aplicação permite cadastrar, consultar, atualizar e excluir chamados, utilizando o SQLite para armazenamento persistente dos dados e o Swagger para documentação e testes interativos dos endpoints.
 
-### Tecnologias utilizadas
+## Tecnologias utilizadas
 
-* **Python 3**
-* **Flask** — microframework web para criação das rotas da API
-* **Flasgger** — geração da documentação interativa no padrão Swagger 2.0
-* **uv** — gerenciador de pacotes e ambientes virtuais Python
+- **Python 3.14:** linguagem de programação.
+- **Flask:** framework para desenvolvimento da API REST.
+- **SQLite:** banco de dados relacional local.
+- **Flasgger:** geração da documentação Swagger 2.0.
+- **uv:** gerenciamento de dependências e ambientes virtuais.
+- **Git e GitHub:** controle de versão do projeto.
 
-### Como instalar as dependências com `uv`
+## Requisitos
 
-1. Instale o `uv`:
+Para executar o projeto, é necessário possuir:
 
-   ```bash
-   pip install uv
-   ```
+- Git;
+- Python 3.14 ou superior, que também pode ser instalado pelo uv;
+- Gerenciador de dependências uv.
 
-2. Sincronize as dependências travadas do projeto (`uv.lock`):
+Não é necessário instalar um servidor de banco de dados, pois o SQLite está disponível na biblioteca padrão do Python.
 
-   ```bash
-   uv sync --locked
-   ```
+## 1. Instalação do uv
 
-3. Caso precise adicionar uma nova biblioteca ao projeto:
-
-   ```bash
-   uv add [biblioteca-desejada]
-   ```
-
-### Como executar a aplicação
-
-Para executar localmente com o Flask:
+Caso ainda não possua o uv instalado, execute:
 
 ```bash
-flask run
+python -m pip install uv
 ```
 
-Para executar localmente utilizando o `uv`:
+Verifique se a instalação foi concluída corretamente:
 
 ```bash
-uv run flask run
+uv --version
 ```
 
-Para executar no **GitHub Codespaces** (expondo na porta `5000`):
+A documentação oficial de instalação está disponível em:
+
+https://docs.astral.sh/uv/getting-started/installation/
+
+## 2. Clonando o repositório
+
+```bash
+git clone https://github.com/Matheus-Rodrigues-EC/Chamados-ADS.git
+```
+
+Acesse o diretório do projeto:
+
+```bash
+cd Chamados-ADS
+```
+
+## 3. Instalação das dependências
+
+Caso seja necessário instalar a versão do Python exigida pelo projeto:
+
+```bash
+uv python install 3.14
+```
+
+Sincronize as dependências:
+
+```bash
+uv sync --locked
+```
+
+Esse comando cria o ambiente virtual `.venv` e instala as dependências definidas no `pyproject.toml`, respeitando as versões registradas no `uv.lock`.
+
+Não é necessário ativar manualmente o ambiente virtual ao utilizar `uv run`.
+
+## 4. Inicialização do banco de dados
+
+Na raiz do projeto, execute:
+
+```bash
+uv run flask --app app init-db
+```
+
+Esse comando é responsável por:
+
+- Criar o diretório `instance/`, caso não exista;
+- Criar o arquivo `chamados.sqlite`;
+- Executar as instruções SQL presentes no `schema.sql`;
+- Criar a tabela de chamados, caso ainda não exista.
+
+O banco será armazenado em:
+
+```text
+instance/chamados.sqlite
+```
+
+A inicialização do banco é idempotente, ou seja, pode ser executada diversas vezes sem excluir os registros existentes.
+
+Isso é garantido pela utilização da instrução `CREATE TABLE IF NOT EXISTS` no arquivo `schema.sql`.
+
+A pasta `instance/` está incluída no `.gitignore`, impedindo que o banco de dados local seja versionado.
+
+## 5. Executando a API
+
+Após a inicialização do banco, execute:
+
+```bash
+uv run flask --app app run
+```
+
+Para executar em modo de desenvolvimento, com recarregamento automático:
+
+```bash
+uv run flask --app app run --debug
+```
+
+A API estará disponível em:
+
+```text
+http://127.0.0.1:5000/
+```
+
+Para execução no GitHub Codespaces:
 
 ```bash
 uv run flask --app app run --host=0.0.0.0 --port=5000
 ```
 
-> **Observação:** Os dados dos chamados são armazenados temporariamente em memória (lista em Python). Ao reiniciar o servidor, os registros são zerados.
+## 6. Documentação Swagger
 
-### Documentação interativa (Flasgger / Swagger)
+A documentação interativa estará disponível nos seguintes endereços:
 
-Com a aplicação em execução, os endereços da documentação são:
+| Recurso | Endereço |
+|---|---|
+| API | http://127.0.0.1:5000/ |
+| Swagger UI | http://127.0.0.1:5000/apidocs/ |
+| Especificação Swagger JSON | http://127.0.0.1:5000/apispec_1.json |
 
-* **Swagger UI (interface interativa):** `http://127.0.0.1:5000/apidocs`
-* **Especificação OpenAPI / Swagger JSON:** `http://127.0.0.1:5000/apispec_1.json`
+Por meio do Swagger, é possível visualizar os endpoints disponíveis, consultar os modelos de dados e realizar requisições diretamente pelo navegador.
 
-*(No GitHub Codespaces, abra a porta `5000` na aba **Ports** e acrescente `/apidocs` ou `/apispec_1.json` ao final da URL gerada).*
+## 7. Endpoints disponíveis
 
-Na interface do Swagger você pode:
+| Método | Endpoint | Descrição |
+|---|---|---|
+| GET | `/` | Verificar o funcionamento da API |
+| POST | `/chamados` | Cadastrar um chamado |
+| GET | `/chamados` | Listar todos os chamados |
+| GET | `/chamados/{id}` | Consultar um chamado |
+| PUT | `/chamados/{id}` | Atualizar um chamado |
+| DELETE | `/chamados/{id}` | Excluir um chamado |
 
-* **Explorar as rotas agrupadas por tags:** `Status` e `Chamados`.
-* **Visualizar os modelos de dados (Models / Definitions):** `ChamadoInput`, `Chamado` e `Mensagem`.
-* **Inspecionar contratos da API:** parâmetros de rota (`chamado_id`), corpo das requisições (`application/json`) e códigos HTTP de retorno (`200`, `201`, `204` e `404`).
-* **Testar os endpoints ao vivo:** clique sobre qualquer rota, selecione **Try it out**, ajuste os dados de exemplo se desejar e clique em **Execute**.
+## 8. Exemplos de requisições
 
-### Resumo das rotas da API
+As requisições de cadastro e atualização devem utilizar o cabeçalho:
 
-| Método | Rota | Descrição | Status HTTP |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/` | Verifica se a API está em funcionamento | `200` |
-| `POST` | `/chamados` | Cadastra um novo chamado | `201` |
-| `GET` | `/chamados` | Lista todos os chamados cadastrados | `200` |
-| `GET` | `/chamados/<int:chamado_id>` | Busca um chamado específico pelo ID | `200`, `404` |
-| `PUT` | `/chamados/<int:chamado_id>` | Atualiza os dados de um chamado pelo ID | `200`, `404` |
-| `DELETE` | `/chamados/<int:chamado_id>` | Remove um chamado pelo ID | `204`, `404` |
+```text
+Content-Type: application/json
+```
 
-### Detalhamento das rotas e respostas esperadas
+### Cadastrar um chamado
 
-> Para que as rotas que recebem dados no corpo da requisição funcionem corretamente, o módulo `request` deve estar importado do Flask (`from flask import Flask, request`).
+**POST /chamados**
 
-#### 1. Rota inicial (`GET /`)
+Corpo da requisição:
 
-Acessada pela raiz da aplicação para confirmar que o servidor está ativo.
-
-* **Resposta (`200 OK`):**
-
-  ```json
-  {
-    "mensagem": "API Funcionando"
-  }
-  ```
-
-#### 2. Cadastrar chamado (`POST /chamados`)
-
-Cria um novo chamado a partir do JSON enviado no corpo da requisição, atribui um `id` sequencial automaticamente e define `status` como `"aberto"` caso não seja informado.
-
-* **Corpo da requisição (`ChamadoInput`):**
-
-  ```json
-  {
+```json
+{
     "titulo": "Erro ao acessar o sistema",
-    "descricao": "A tela fica branca após informar login e senha.",
+    "descricao": "Tela branca após efetuar login.",
     "solicitante": "Ana Souza",
-    "prioridade": "alta",
-    "status": "aberto"
-  }
-  ```
+    "prioridade": "alta"
+}
+```
 
-* **Resposta (`201 Created`):**
+Resposta esperada — HTTP 201 Created:
 
-  ```json
-  {
+```json
+{
     "message": "Chamado criado",
     "chamado": {
-      "id": 1,
-      "titulo": "Erro ao acessar o sistema",
-      "descricao": "A tela fica branca após informar login e senha.",
-      "solicitante": "Ana Souza",
-      "prioridade": "alta",
-      "status": "aberto"
+        "id": 1,
+        "titulo": "Erro ao acessar o sistema",
+        "descricao": "Tela branca após efetuar login.",
+        "solicitante": "Ana Souza",
+        "prioridade": "alta",
+        "status": "aberto"
     }
-  }
-  ```
+}
+```
 
-#### 3. Listar todos os chamados (`GET /chamados`)
+O identificador é gerado automaticamente pelo banco de dados.
 
-Retorna todos os chamados cadastrados até o momento.
+### Atualizar um chamado
 
-* **Resposta (`200 OK` — com chamados cadastrados):**
+**PUT /chamados/1**
 
-  ```json
-  [
-    {
-      "id": 1,
-      "titulo": "Erro ao acessar o sistema",
-      "descricao": "A tela fica branca após informar login e senha.",
-      "solicitante": "Ana Souza",
-      "prioridade": "alta",
-      "status": "aberto"
-    },
-    {
-      "id": 2,
-      "titulo": "Impressora sem conexão",
-      "descricao": "A impressora do setor financeiro não aparece na rede.",
-      "solicitante": "Carlos Lima",
-      "prioridade": "media",
-      "status": "aberto"
-    }
-  ]
-  ```
+Substitua o identificador pelo ID retornado no cadastro.
 
-* **Resposta (`200 OK` — nenhum chamado cadastrado):**
+Corpo da requisição:
 
-  ```json
-  []
-  ```
-
-#### 4. Buscar chamado por ID (`GET /chamados/<int:chamado_id>`)
-
-Retorna os dados do chamado correspondente ao `chamado_id` informado na URL.
-
-* **Resposta (`200 OK`):**
-
-  ```json
-  {
-    "id": 1,
+```json
+{
     "titulo": "Erro ao acessar o sistema",
-    "descricao": "A tela fica branca após informar login e senha.",
+    "descricao": "Problema solucionado após limpeza do cache.",
     "solicitante": "Ana Souza",
-    "prioridade": "alta",
-    "status": "aberto"
-  }
-  ```
+    "prioridade": "baixa"
+}
+```
 
-* **Resposta (`404 Not Found`):**
+Resposta esperada — HTTP 200 OK:
 
-  ```json
-  {
-    "message": "Chamado não encontrado"
-  }
-  ```
-
-#### 5. Atualizar chamado (`PUT /chamados/<int:chamado_id>`)
-
-Atualiza as informações do chamado correspondente ao `chamado_id` informado na URL.
-
-* **Corpo da requisição (`ChamadoInput`):**
-
-  ```json
-  {
-    "titulo": "Erro ao acessar o sistema",
-    "descricao": "Problema resolvido após limpeza do cache do navegador.",
-    "solicitante": "Ana Souza",
-    "prioridade": "alta",
-    "status": "resolvido"
-  }
-  ```
-
-* **Resposta (`200 OK`):**
-
-  ```json
-  {
+```json
+{
     "message": "Chamado editado",
     "chamado": {
-      "id": 1,
-      "titulo": "Erro ao acessar o sistema",
-      "descricao": "Problema resolvido após limpeza do cache do navegador.",
-      "solicitante": "Ana Souza",
-      "prioridade": "alta",
-      "status": "resolvido"
+        "id": 1,
+        "titulo": "Erro ao acessar o sistema",
+        "descricao": "Problema solucionado após limpeza do cache.",
+        "solicitante": "Ana Souza",
+        "prioridade": "baixa"
     }
-  }
-  ```
+}
+```
 
-* **Resposta (`404 Not Found`):**
+### Consultar todos os chamados
 
-  ```json
-  {
-    "message": "Chamado não encontrado"
-  }
-  ```
+**GET /chamados**
 
-#### 6. Remover chamado (`DELETE /chamados/<int:chamado_id>`)
+Retorna uma lista contendo todos os chamados cadastrados no banco de dados.
 
-Exclui o chamado correspondente ao `chamado_id` informado na URL.
+### Excluir um chamado
 
-* **Resposta (`204 No Content`):** sem corpo na resposta.
-* **Resposta (`404 Not Found`):**
+**DELETE /chamados/1**
 
-  ```json
-  {
-    "message": "Chamado não encontrado"
-  }
-  ```
+Resposta esperada: HTTP 204 No Content.
 
-### Testes Manuais
+Caso o chamado não exista, a API retornará HTTP 404 Not Found.
 
-O roteiro completo de testes manuais do CRUD executados via Swagger UI e seus respectivos resultados estão documentados no arquivo [`TESTES.md`](./TESTES.md).
+## 9. Estrutura do projeto
+
+```text
+Chamados-ADS/
+├── instance/
+│   └── chamados.sqlite
+├── src/
+├── .gitignore
+├── .python-version
+├── app.py
+├── db.py
+├── schema.sql
+├── pyproject.toml
+├── uv.lock
+├── README.md
+├── TESTES.md
+└── LICENSE
+```
+
+O diretório `instance/` e o arquivo do banco de dados são gerados localmente durante a configuração da aplicação.
+
+## 10. Persistência dos dados
+
+Diferentemente do armazenamento temporário em memória, os chamados são armazenados permanentemente no SQLite.
+
+Para verificar a persistência:
+
+1. Inicialize o banco de dados.
+2. Execute a API.
+3. Cadastre um chamado pelo Swagger e anote seu ID.
+4. Encerre a API.
+5. Execute novamente o comando de inicialização do banco.
+6. Reinicie a API.
+7. Consulte o chamado utilizando seu ID.
+
+O registro deverá continuar disponível após a reinicialização.
+
+## 11. Testes
+
+O registro histórico dos testes manuais realizados no projeto está disponível no arquivo [TESTES.md](./TESTES.md).
+
+Os endpoints também podem ser testados utilizando o Swagger UI, Postman ou outras ferramentas de requisições HTTP.
+
+## Licença
+
+Este projeto está distribuído sob a licença MIT, conforme descrito no arquivo [LICENSE](./LICENSE).

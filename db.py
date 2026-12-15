@@ -22,13 +22,15 @@ def close_db(exception=None):
 @click.command("init-db")
 @with_appcontext
 def init_db_command():
-    # Lê o conteúdo do schema
-    schema = Path(__file__).with_name("schema.sql").read_text()
-    # conecta ao db
+    schema = Path(__file__).with_name(
+        "schema.sql"
+    ).read_text(encoding="utf-8")
+
     db = get_db()
-    #executa o contúdo do schemasql
     db.executescript(schema)
     db.commit()
+
+    click.echo("Banco de dados inicializado com sucesso!")
 
 def init_app(app):
     app.teardown_appcontext(close_db)

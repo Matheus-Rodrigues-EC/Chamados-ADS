@@ -100,7 +100,7 @@ def validar_dados(dados, campos):
         # if valor is None:
         #     return ("O campo {campo} precisa ser enviado")
         if not isinstance(valor, str) or not valor.strip():
-            return ("O campo {campo} está vazio. Por Favor, preencha")
+            return f"O campo {campo} está vazio. Por Favor, preencha"
     return None
 
 # --------------------
@@ -283,25 +283,62 @@ def update_chamado(chamado_id):
     """
    
     db = get_db()
-    chamado = db.execute("SELECT * FROM chamados WHERE id = ?", (chamado_id,)).fetchone()
 
-    if not chamado:
+    chamado = db.execute(
+        "SELECT * FROM chamados WHERE id = ?",
+        (chamado_id,)
+    ).fetchone()
+
+    if chamado is None:
         return {"message": "Chamado não encontrado"}, 404
 
-    dados = request.get_json()
-    dados["id"] = chamado_id
+    dados = request.get_json(silent=True)
 
-    db.execute("UPDATE chamados SET titulo = ?, descricao = ?, solicitante = ?, prioridade = ? WHERE id = ?", 
-               (dados["titulo"], dados["descricao"], dados["solicitante"], dados["prioridade"], chamado_id))
-    db.commit()
+    campos = [
+        "titulo",
+        "descricao",
+        "solicitante",
+        "prioridade"
+    ]
+
+    if isinstance(dados, dict) and "status" in dados:
+        campos.append("status")
+
+    erro = validar_dados(dados, campos)
+
+    if erro:
+        return {"mensagem": erro}, 400
+
+    with db:
+        db.execute(
+            """
+            UPDATE chamados
+            SET titulo = ?,
+                descricao = ?,
+                solicitante = ?,
+                prioridade = ?,
+                status = ?
+            WHERE id = ?
+            """,
+            (
+                dados["titulo"],
+                dados["descricao"],
+                dados["solicitante"],
+                dados["prioridade"],
+                dados.get("status", chamado["status"]),
+                chamado_id
+            )
+        )
+
+    chamado_atualizado = db.execute(
+        "SELECT * FROM chamados WHERE id = ?",
+        (chamado_id,)
+    ).fetchone()
 
     return {
         "message": "Chamado editado",
-        "chamado": dados
+        "chamado": dict(chamado_atualizado)
     }, 200
-
-
-    return {"message": "Chamado não encontrado"}, 404
 
 
 @app.delete("/chamados/<int:chamado_id>")
