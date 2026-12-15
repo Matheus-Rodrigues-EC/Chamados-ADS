@@ -3,6 +3,7 @@ from flasgger import Swagger
 
 from pathlib import Path
 from db import init_app, get_db
+from validacao_dados import validar_dados, CAMPOS_CADASTRO, CAMPOS_ATUALIZACAO
 
 # Criando a aplicação Flask, ou seja, nossa API
 app = Flask(__name__)
@@ -92,16 +93,6 @@ swagger = Swagger(app, template={
     }
 })
 
-def validar_dados(dados, campos):
-    if not isinstance(dados, dict):
-        return "Envie um objeto JSON"
-    for campo in campos:
-        valor = dados.get(campo)
-        # if valor is None:
-        #     return ("O campo {campo} precisa ser enviado")
-        if not isinstance(valor, str) or not valor.strip():
-            return f"O campo {campo} está vazio. Por Favor, preencha"
-    return None
 
 # --------------------
 # Rotas
@@ -163,10 +154,10 @@ def create_chamado():
     dados = request.get_json()
 
     #validar os dados
-    erro = validar_dados(dados, ["titulo", "descricao", "solicitante", "prioridade"])
+    erros = validar_dados(dados, CAMPOS_CADASTRO)
 
-    if erro:
-        return {"mensagem": erro}, 400
+    if erros:
+        return {"mensagem": "Dados inválidos", "errors": erros}, 400
 
     #salvar no bancode dados
     db = get_db()
@@ -294,20 +285,13 @@ def update_chamado(chamado_id):
 
     dados = request.get_json(silent=True)
 
-    campos = [
-        "titulo",
-        "descricao",
-        "solicitante",
-        "prioridade"
-    ]
-
     if isinstance(dados, dict) and "status" in dados:
-        campos.append("status")
+        CAMPOS_ATUALIZACAO.append("status")
 
-    erro = validar_dados(dados, campos)
+    erros = validar_dados(dados, CAMPOS_ATUALIZACAO)
 
-    if erro:
-        return {"mensagem": erro}, 400
+    if erros:
+        return {"mensagem": "Dados inválidos", "errors": erros}, 400
 
     with db:
         db.execute(
