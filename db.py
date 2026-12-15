@@ -13,12 +13,14 @@ def get_db():
     return g.db
 
 # Fechar a conexão com o banco de dados
-def close_db():
+def close_db(exception=None):
     db = g.pop("db", None)
     if db is not None:
         db.close()
 
 # Executar as DDLs
+@click.command("init-db")
+@with_appcontext
 def init_db_command():
     # Lê o conteúdo do schema
     schema = Path(__file__).with_name("schema.sql").read_text()
@@ -27,3 +29,8 @@ def init_db_command():
     #executa o contúdo do schemasql
     db.executescript(schema)
     db.commit()
+
+def init_app(app):
+    app.teardown_appcontext(close_db)
+    #adiciona um comando para que seja possível iniciar o DB pelo CLI
+    app.cli.add_command(init_db_command)

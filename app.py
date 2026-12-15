@@ -1,8 +1,20 @@
 from flask import Flask, request
 from flasgger import Swagger
 
+from pathlib import Path
+from db import init_app
+
 # Criando a aplicação Flask, ou seja, nossa API
 app = Flask(__name__)
+
+# Criar uma pasta para salvar o banco de dados
+Path(app.instance_path).mkdir(parents=True, exist_ok=True)
+"..instance"
+# Colocar o neme dessa pasta + arquivo de DB no config
+app.config["DATABASE"] = Path(app.instance_path) / "chamados.sqlite"
+# Iniciar nossa aplicação registrando o banco e dados
+init_app(app)
+
 
 # Configuração da documentação Swagger com os modelos (schemas) reutilizáveis
 swagger = Swagger(app, template={
